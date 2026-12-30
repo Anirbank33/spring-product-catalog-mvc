@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+  </head>
+  <body>
+    <form th:action="@{/product}" method="post">
+      <label for="name">name</label>
+      <input type="text" name="name" />
+      <label for="name">price</label>
+      <input type="text" name="price" />
+      <button type="submit">submit</button>
+    </form>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Delete</th>
+          <th>Update</th>
+        </tr>
+      </thead>
+      <tbody th:if="${!products.isEmpty()}">
+        <tr th:each="product : ${products}">
+          <td th:text="${product.name}"></td>
+          <td th:text="${product.price}"></td>
+          <td>
+            <button
+              th:attr="data-id=${product.id}"
+              type="button"
+              onclick="deleteProd(this)"
+            >
+              Delete
+            </button>
+          </td>
+          <td>
+            <button
+              th:attr="data-id=${product.id}, data-name=${product.name}, data-price=${product.price}"
+              type="button"
+              onclick="updateProd(this)"
+            >
+              Update
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <script>
+      async function deleteProd(element) {
+        let id = element.dataset.id;
+        let req = await fetch("http://localhost:9090/product/" + id, {
+          method: "DELETE",
+        });
+        console.log(await req.status);
+        element.closest("tr").remove();
+        console.log(id);
+      }
+
+      async function updateProd(element) {
+        let id = element.dataset.id;
+        console.log("Update ID:", id);
+        let name = prompt("Enter new name:", element.dataset.name);
+        let price = prompt("Enter new price:", element.dataset.price);
+
+        if (name === null || price === null) {
+          return;
+        }
+
+        let params = new URLSearchParams({
+          name: name,
+          price: price,
+        });
+
+        let url =
+          "/product/" + encodeURIComponent(id) + "?" + params.toString();
+        console.log("Update URL:", url);
+
+        let response = await fetch(url, {
+          method: "PUT",
+        });
+
+        console.log("Update status:", response.status);
+
+        if (response.ok) {
+          location.reload();
+        } else {
+          alert("Failed to update product. Status: " + response.status);
+        }
+      }
+    </script>
+  </body>
+</html>

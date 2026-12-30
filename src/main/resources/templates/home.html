@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+  </head>
+  <body>
+    <h1>Home Page</h1>
+    <p th:if="${result != null}" th:text="'Result: ' + ${result}"></p>
+    <form th:action="@{/}" method="post">
+      <label for="num1">num1</label>
+      <input type="text" name="num1" />
+      <label for="num2">num2</label>
+      <input type="text" name="num2" />
+      <button type="submit">submit</button>
+    </form>
+    <p th:text="${result}"></p>
+    <p th:if="${num != null and num > 5}">Greater than 5</p>
+    <p th:if="${num == null or num <= 5}">Not greater than 5</p>
+    <ul>
+      <li th:each="name : ${names}">
+        <span th:text="${name}"></span>
+      </li>
+    </ul>
+    <script>
+      let name = "value";
+      let str = `${name}`;
+    </script>
+  </body>
+</html>
